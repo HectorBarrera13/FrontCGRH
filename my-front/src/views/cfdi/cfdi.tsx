@@ -289,9 +289,7 @@ const filterDefs = [
 ];
 
 export default function Cfdi() {
-  const [currentPage, setCurrentPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
-  const itemsPerPage = 10;
 
   // Mapeo de datos
   const mappedData: Payroll[] = MOCK_PAYROLL_RESPONSE.data.map(
@@ -411,10 +409,9 @@ export default function Cfdi() {
         <PageTitle title="Comprobante Fiscal Digital por Internet (CFDI)" />
         <div className="flex items-center justify-between px-4 py-2 w-[90%] mx-auto">
           <PaginationBar
-            page={currentPage}
-            totalItems={MOCK_PAYROLL_RESPONSE.total}
-            itemsPerPage={itemsPerPage}
-            onPageChange={(newPage: number) => setCurrentPage(newPage)}
+            currentPage={1}
+            totalPages={3}
+            onPageChange={(page) => console.log("Cambiando a página:", page)}
           />
 
           <button
