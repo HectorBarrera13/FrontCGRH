@@ -17,7 +17,7 @@ export default function Register() {
   const handleNext = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     console.log("Datos capturados (estático):", form);
-    navigate("/registro/paso2");
+    navigate("/registro/email?status=enviado");
   };
 
   return (

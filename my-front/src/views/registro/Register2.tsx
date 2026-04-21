@@ -57,7 +57,7 @@ export default function Register2() {
 
         <button
           className="w-full bg-primary text-white py-2 rounded-lg hover:bg-accent transition-colors"
-          onClick={() => navigate("/registro/email?status=enviado")}
+          onClick={() => navigate("/registro/email?status=verificado")}
         >
           Finalizar Registro
         </button>

@@ -1,13 +1,9 @@
+import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
-import ProfilePicture from "./ProfilePicture";
-import ProfileMenuWrapper from "./ProfileMenuWrapper";
-import { useState } from "react";
+import ProfilePicture from "../components/ProfilePicture";
+import ProfileMenuWrapper from "../components/ProfileMenuWrapper";
 
 import {
-  Tag,
-  Stethoscope,
-  GraduationCap,
-  Receipt,
   FileText,
   PiggyBank,
   Wallet,
@@ -24,12 +20,18 @@ export default function SideBar({
   isOpen: boolean;
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
-  const user = {
-    nombres: "Juan Pérez García",
-    email: "juan.perez@correo.uady.mx",
-  };
+  const [activeRole, setActiveRole] = useState<string>(
+    () => localStorage.getItem("activeRole") ?? "Empleado",
+  );
 
-  const [activeRole] = useState<string | null>("Admin_becas");
+  useEffect(() => {
+    localStorage.setItem("activeRole", activeRole);
+  }, [activeRole]);
+
+  const user = {
+    nombres: "Juan Pérez",
+    institutional_email: "juan.perez@correo.uady.mx",
+  };
 
   const sections = getSections(activeRole);
   return (
@@ -118,7 +120,11 @@ export default function SideBar({
         </nav>
 
         {/* Profile */}
-        <ProfileMenuWrapper menuPosition="right-start">
+        <ProfileMenuWrapper
+          menuPosition="right-start"
+          activeRole={activeRole}
+          onRoleChange={setActiveRole}
+        >
           <div
             className={`
             mt-auto mb-6 w-full px-2 pb-3
@@ -144,7 +150,7 @@ export default function SideBar({
                       {user.nombres}
                     </p>
                     <p className="text-xs text-white/70 truncate">
-                      {user.email}
+                      {user.institutional_email}
                     </p>
                   </div>
                 )}
@@ -158,8 +164,10 @@ export default function SideBar({
 }
 
 const getSections = (activeRole: string | null) => {
-  const baseSections = [
-    {
+  const baseSections = [];
+
+  if (activeRole === "Empleado") {
+    baseSections.push({
       title: "Nómina Digital",
       items: [
         { label: "CFDI", icon: FileText, to: "/cfdi" },
@@ -171,29 +179,24 @@ const getSections = (activeRole: string | null) => {
         { label: "Caja de Ahorro", icon: Wallet, to: "/caja-ahorro" },
         { label: "Fondo de Vivienda", icon: HouseHeart, to: "/fondo-vivienda" },
       ],
-    },
-    {
-      title: "Prestaciones",
-      items: [
-        { label: "Exenciones", icon: Tag, to: "/exenciones" },
-        {
-          label: "Vigencia del Servicio Médico",
-          icon: Stethoscope,
-          to: "/servicio-medico",
-        },
-        { label: "Becas", icon: GraduationCap, to: "/becas" },
-        { label: "Reembolsos", icon: Receipt, to: "/reembolsos" },
-      ],
-    },
-  ];
+    });
+  }
 
-  if (activeRole === "Admin_becas") {
+  if (activeRole === "Coordinador") {
     baseSections.push({
       title: "Administración",
       items: [
         { label: "Subir Archivos", icon: FileUp, to: "/admin" },
         { label: "Roles y Permisos", icon: ShieldUser, to: "/coordinacion" },
       ],
+    });
+  }
+
+  // Admin_* y Administrador solo ven Admin
+  if (activeRole === "Administrador" || activeRole?.startsWith("Admin_")) {
+    baseSections.push({
+      title: "Administración",
+      items: [{ label: "Subir Archivos", icon: FileUp, to: "/admin" }],
     });
   }
 

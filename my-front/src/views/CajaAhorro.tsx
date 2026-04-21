@@ -1,179 +1,152 @@
-import { useState } from "react";
 import DynamicTable from "../components/Table";
-import DescriptionCard from "../components/DescriptionCard";
+import { PaginationBar } from "../components/PaginationBar";
 import PageTitle from "../components/PageTitle";
-import { Wallet } from "lucide-react";
 
-type FarData = {
+type CajaAhorroData = {
   id: number;
-  employeeKey: string;
-  employeeName: string;
-  lastReportDate: string;
-  initialBalance: string;
-  contributions: string;
-  withdrawals: string;
-  earnings: string;
-  finalBalance: string;
-  vestedRights: string;
+  employee_number: string;
+  name: string;
+  last_name: string;
+  second_last_name: string;
+  end_date: string;
+  opening_balance: string;
+  period_contributions: string;
+  period_withdrawals: string;
+  period_returns: string;
+  closing_balance: string;
+  vested_rights: string;
 };
 
+const NO_DATA_MSG =
+  "En la Caja de Ahorro de la UADY pueden afiliarse:\n\n" +
+  "• Personal activo (Académico, Administrativo, Manual y Directivo).\n" +
+  "• Personal Jubilado.\n\n" +
+  "Formato de incorporación: https://uady.mx/trabajadores/cajadeahorro";
+
 export default function CajaAhorro() {
-  const [selectedItem, setSelectedItem] = useState<FarData | null>(null);
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-
-  // ✅ Mantener render mientras anima salida
-  const [renderItem, setRenderItem] = useState<FarData | null>(null);
-  const [isCardOpen, setIsCardOpen] = useState(false);
-
-  const farData: FarData[] = [
+  const cajaAhorroData: CajaAhorroData[] = [
     {
       id: 1,
-      employeeKey: "EMP001",
-      employeeName: "Juan Pérez García",
-      lastReportDate: "10/03/2026",
-      initialBalance: "50,000.00",
-      contributions: "5,000.00",
-      withdrawals: "1,000.00",
-      earnings: "2,500.00",
-      finalBalance: "56,500.00",
-      vestedRights: "45,000.00",
+      employee_number: "EMP001",
+      name: "Juan",
+      last_name: "Pérez",
+      second_last_name: "García",
+      end_date: "10/03/2026",
+      opening_balance: "50000.00",
+      period_contributions: "5000.00",
+      period_withdrawals: "1000.00",
+      period_returns: "2500.00",
+      closing_balance: "56500.00",
+      vested_rights: "45000.00",
     },
     {
       id: 2,
-      employeeKey: "EMP001",
-      employeeName: "Juan Pérez García",
-      lastReportDate: "10/02/2026",
-      initialBalance: "75,000.00",
-      contributions: "7,500.00",
-      withdrawals: "0.00",
-      earnings: "3,750.00",
-      finalBalance: "86,250.00",
-      vestedRights: "68,000.00",
+      employee_number: "EMP001",
+      name: "Juan",
+      last_name: "Pérez",
+      second_last_name: "García",
+      end_date: "10/02/2026",
+      opening_balance: "75000.00",
+      period_contributions: "7500.00",
+      period_withdrawals: "0.00",
+      period_returns: "3750.00",
+      closing_balance: "86250.00",
+      vested_rights: "68000.00",
     },
     {
       id: 3,
-      employeeKey: "EMP001",
-      employeeName: "Juan Pérez García",
-      lastReportDate: "10/01/2026",
-      initialBalance: "60,000.00",
-      contributions: "6,000.00",
-      withdrawals: "500.00",
-      earnings: "3,000.00",
-      finalBalance: "68,500.00",
-      vestedRights: "55,000.00",
+      employee_number: "EMP001",
+      name: "Juan",
+      last_name: "Pérez",
+      second_last_name: "García",
+      end_date: "10/01/2026",
+      opening_balance: "60000.00",
+      period_contributions: "6000.00",
+      period_withdrawals: "500.00",
+      period_returns: "3000.00",
+      closing_balance: "68500.00",
+      vested_rights: "55000.00",
     },
   ];
 
+  const formatDate = (dateString: string) => {
+    return dateString.split("T")[0];
+  };
+
+  const formatCurrency = (value: string | number) => {
+    return new Intl.NumberFormat("es-MX", {
+      style: "currency",
+      currency: "MXN",
+    }).format(Number(value));
+  };
+
   const headers = [
-    "Clave",
-    "Nombre",
-    "Fecha de Aportación",
+    "Clave de empleado",
+    "Fecha de aportación",
     "Abonos",
     "Retiros",
     "Saldo de Ahorro",
-    "Visualizar",
+    "Descargar",
   ];
 
-  const ANIM_MS = 700;
-
-  const handleRowSelect = (index: number) => {
-    if (index === selectedIndex) {
-      // ✅ Cerrar: primero anima, luego desmonta contenido
-      setIsCardOpen(false);
-      setSelectedItem(null);
-      setSelectedIndex(null);
-
-      window.setTimeout(() => {
-        setRenderItem(null);
-      }, ANIM_MS);
-    } else {
-      // ✅ Abrir
-      const item = farData[index];
-      setSelectedItem(item);
-      setSelectedIndex(index);
-
-      setRenderItem(item);
-      setIsCardOpen(true);
-    }
-  };
-
-  const tableData = farData.map((item) => ({
-    employeeKey: <span className="font-semibold">{item.employeeKey}</span>,
-    employeeName: <span className="text-gray-700">{item.employeeName}</span>,
-    lastReportDate: (
-      <span className="text-gray-500">{item.lastReportDate}</span>
+  const tableData = cajaAhorroData.map((item) => ({
+    employee_number: (
+      <span className="font-semibold">{item.employee_number}</span>
     ),
-    payment: <span className="text-gray-500">{item.earnings}</span>,
-    withdrawal: <span className="text-gray-500">{item.withdrawals}</span>,
-    finalBalance: (
-      <span className="text-gray-700 font-bold">{item.finalBalance}</span>
+    end_date: (
+      <span className="text-gray-500">{formatDate(item.end_date)}</span>
+    ),
+    period_contributions: (
+      <span className="text-gray-500">
+        {formatCurrency(item.period_contributions)}
+      </span>
+    ),
+    period_withdrawals: (
+      <span className="text-gray-500">
+        {formatCurrency(item.period_withdrawals)}
+      </span>
+    ),
+    closing_balance: (
+      <span className="text-gray-700 font-bold">
+        {formatCurrency(item.closing_balance)}
+      </span>
     ),
     view: (
       <button
         className="text-white hover:bg-accent bg-primary px-2 py-1 rounded cursor-pointer transition-colors duration-200"
         onClick={(e) => {
           e.stopPropagation();
-          const index = farData.findIndex((data) => data.id === item.id);
-          handleRowSelect(index);
+          handleDownload(item.id);
         }}
       >
-        Ver Detalles
+        Descargar
       </button>
     ),
   }));
 
-  const handleDownload = () => {
-    if (selectedItem) {
-      console.log("Descargando reporte para:", selectedItem.employeeKey);
-    }
+  const handleDownload = (id: number) => {
+    console.log("Descargando reporte para:", id);
   };
 
   return (
-    <div className="flex flex-col h-full">
-      <PageTitle title="Movimientos Caja de Ahorro" />
+    <div className="flex">
+      <div className="flex-1 flex flex-col">
+        <PageTitle title="Movimientos Caja de Ahorro" />
 
-      <div className="flex flex-col lg:flex-row gap-6 flex-1 overflow-hidden">
-        {/* Tabla */}
-        <div className="transition-all duration-700 ease-out w-full min-w-0">
-          <DynamicTable
-            headers={headers}
-            data={tableData}
-            onRowSelect={handleRowSelect}
-            selectedIndex={selectedIndex}
+        <div className="flex items-center justify-between px-4 py-2 w-[90%] mx-auto">
+          {/* Tabla */}
+          <PaginationBar
+            currentPage={1}
+            totalPages={3}
+            onPageChange={(page) => console.log("Cambiando a página:", page)}
           />
+          <button className="invisible">Descargar seleccionados</button>
         </div>
-
-        {/* Card - Entrada/salida suave (sin desmontar de golpe) */}
-        <div
-          className={`
-      shrink-0
-      transition-all duration-700 ease-out
-      transform-gpu will-change-transform
-      ${
-        isCardOpen
-          ? "opacity-100 lg:translate-x-0 translate-y-0 scale-100 lg:max-w-105"
-          : "opacity-0 lg:translate-x-6 translate-y-6 scale-95 lg:max-w-0 max-h-0 pointer-events-none"
-      }
-    `}
-        >
-          {renderItem && (
-            <DescriptionCard
-              lastReportDate={renderItem.lastReportDate}
-              employeeKey={renderItem.employeeKey}
-              employeeName={renderItem.employeeName}
-              initialBalance={renderItem.initialBalance}
-              contributions={renderItem.contributions}
-              withdrawals={renderItem.withdrawals}
-              earnings={renderItem.earnings}
-              finalBalance={renderItem.finalBalance}
-              onDownload={handleDownload}
-              vestedRights={renderItem.vestedRights}
-              icon={Wallet}
-              iconColor="text-blue-600"
-              iconBgColor="bg-blue-50"
-            />
-          )}
-        </div>
+        <DynamicTable
+          headers={headers}
+          data={tableData}
+          noDataMessage={NO_DATA_MSG}
+        />
       </div>
     </div>
   );
