@@ -4,7 +4,8 @@ interface TableProps {
   headers: (string | React.ReactNode)[]; // Ahora acepta strings o componentes React
   data: Record<string, unknown>[];
   onRowSelect?: (index: number) => void; // Nueva prop para manejar selección de fila
-  selectedIndex: number | null; // Índice de la fila seleccionada
+  selectedIndex?: number | null; // Índice de la fila seleccionada
+  noDataMessage?: string; // Mensaje a mostrar cuando no hay datos
 }
 
 const DynamicTable: React.FC<TableProps> = ({
@@ -12,6 +13,7 @@ const DynamicTable: React.FC<TableProps> = ({
   data,
   onRowSelect,
   selectedIndex,
+  noDataMessage = "No hay datos disponibles.",
 }) => {
   return (
     <div className="flex flex-col items-center justify-start">
@@ -50,9 +52,7 @@ const DynamicTable: React.FC<TableProps> = ({
           </tbody>
         </table>
         {data.length === 0 && (
-          <div className="p-4 text-center text-gray-500">
-            No hay datos disponibles.
-          </div>
+          <div className="p-4 text-center text-gray-500">{noDataMessage}</div>
         )}
       </div>
     </div>
